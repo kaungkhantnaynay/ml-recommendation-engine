@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Datasets and ML artifacts
+/data/
+/artifacts/
+/reports/
+/mlruns/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
