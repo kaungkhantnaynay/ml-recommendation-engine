@@ -1,0 +1,14 @@
+[project]
+id = "uci-retail"
+
+[dataset]
+source = "uci_online_retail"
+raw_file = "raw/online-retail/Online Retail.xlsx"
+
+[paths]
+data_dir = "data"
+artifact_dir = "artifacts"
+report_dir = "reports"
+
+[training]
+random_seed = 42

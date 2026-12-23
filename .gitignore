@@ -25,3 +25,10 @@ htmlcov/
 
 # macOS
 .DS_Store
+
+# Private project plans and design documents
+/PROJECT_PLAN.md
+/docs/ARCHITECTURE.md
+/docs/API_CONTRACT.md
+/docs/DATA_CONTRACT.md
+/docs/phases/
