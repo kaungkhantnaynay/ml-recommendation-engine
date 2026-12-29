@@ -4,7 +4,7 @@ A reusable Python machine learning engine for product recommendations, designed 
 
 ## Current status
 
-The engine prepares validated datasets and chronological purchase-basket splits. It accepts the UCI Online Retail workbook, a seeded fictional coffee-store fixture, and project-scoped canonical Parquet exports. The next milestone is evaluating a popularity baseline.
+The engine prepares validated datasets and chronological purchase-basket splits. It accepts the UCI Online Retail workbook, a seeded fictional coffee-store fixture, and project-scoped canonical Parquet exports. The engine trains a basket-frequency popularity model and evaluates it on a frozen validation split.
 
 ## Technology stack
 
@@ -66,3 +66,18 @@ Each invoice stays together. The latest purchase time determines its partition u
 ### Canonical application exports
 
 Copy a project config, choose its project ID, set `dataset.source = "canonical_export"` and set `dataset.raw_file` to a manifest path relative to the data directory. Place the two canonical Parquet files beside that manifest. It must contain `project_id`, `schema_version` (1), `data_origin` ("application_export"), `catalog_file` and `events_file`. File schemas are defined in `src/recommender/data/schema.py`. Set UTC split cutoffs appropriate for the export. The same prepare and split commands apply. For application metadata used in a historical model, supply an as-of catalog appropriate to the training cutoff.
+
+## Train and evaluate the popularity baseline
+
+After preparing and splitting the project, run:
+
+```bash
+uv run recommender train --config configs/benchmark.toml --model popularity
+uv run recommender evaluate --config configs/benchmark.toml --model popularity --split validation
+```
+
+Use `configs/beanco-demo.toml` for the four-product fixture. Both commands print the output path. Training writes distinct training-basket counts per item to a project-, dataset- and split-scoped JSON artifact. Higher counts rank first; equal counts use ascending item ID. Eligible catalog items with no observed purchases receive score zero. Seed items and explicit exclusions are omitted; earlier purchases remain eligible for repeat recommendations.
+
+Evaluation writes `popularity-validation.json` in the corresponding report directory. The report includes the artifact fingerprint, source-code fingerprints, frozen cutoffs, candidate policy, execution time and metrics at 4, 5 and 10 for overall, warm and cold baskets. A warm basket has prior customer history. Metrics average over baskets with at least one training-eligible target. Coverage counts distinct recommended products across that same population.
+
+On the UCI validation split, 2,792 of 2,830 baskets had an eligible target. At four recommendations, the baseline achieved 7.20% precision, 1.64% recall and 0.0757 NDCG. It showed four distinct products out of 3,718 candidates. These validation figures are the reference for comparing later models.

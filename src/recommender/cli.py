@@ -41,10 +41,22 @@ def main() -> None:
             "--config", type=Path, required=True
         )
 
+    for name in ("train", "evaluate"):
+        command = subparsers.add_parser(name, help=f"{name.capitalize()} a recommendation model")
+        command.add_argument("--config", type=Path, required=True)
+        command.add_argument("--model", choices=["popularity"], required=True)
+        if name == "evaluate":
+            command.add_argument("--split", choices=["validation"], required=True)
+
     args = parser.parse_args()
     try:
         if args.command == "check":
             check_config(args.config)
+        elif args.command in {"train", "evaluate"}:
+            from recommender.evaluation.runner import evaluate, train
+
+            run = train if args.command == "train" else evaluate
+            print(run(load_config(args.config)))
         else:
             from recommender.data.pipeline import prepare, split
 
