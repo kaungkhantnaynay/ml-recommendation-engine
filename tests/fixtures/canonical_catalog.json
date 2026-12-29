@@ -1,0 +1,4 @@
+[
+  {"item_id": "beans", "name": "Coffee beans", "description": "", "active": true},
+  {"item_id": "filter", "name": "Paper filters", "description": "", "active": true}
+]

@@ -2,6 +2,7 @@ import os
 import re
 import tomllib
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 
@@ -9,11 +10,13 @@ from pathlib import Path
 class ProjectConfig:
     project_id: str
     dataset_source: str
-    raw_file: Path
+    raw_file: Path | None
     data_dir: Path
     artifact_dir: Path
     report_dir: Path
     random_seed: int
+    validation_start: datetime | None = None
+    test_start: datetime | None = None
 
 def get_section(
     config: dict[str, object],
@@ -77,10 +80,23 @@ def load_config(config_file: str | Path) -> ProjectConfig:
         require_text(paths, "report_dir"),
     )
 
+    source = require_text(dataset, "source")
+    raw_file = None if source == "synthetic" else data_dir / require_text(dataset, "raw_file")
+    validation_start = training.get("validation_start")
+    test_start = training.get("test_start")
+    if validation_start is not None or test_start is not None:
+        for cutoff in (validation_start, test_start):
+            if not isinstance(cutoff, datetime) or cutoff.tzinfo is None:
+                raise ValueError("Both split cutoffs must be timezone-aware TOML datetimes")
+        if validation_start >= test_start:
+            raise ValueError("Validation must start before test")
+
     return ProjectConfig(
         project_id=project_id,
-        dataset_source=require_text(dataset, "source"),
-        raw_file=data_dir / require_text(dataset, "raw_file"),
+        dataset_source=source,
+        raw_file=raw_file,
+        validation_start=validation_start,
+        test_start=test_start,
         data_dir=data_dir,
         artifact_dir=artifact_dir,
         report_dir=report_dir,

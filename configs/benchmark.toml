@@ -12,3 +12,5 @@ report_dir = "reports"
 
 [training]
 random_seed = 42
+validation_start = 2011-09-26T13:06:00Z
+test_start = 2011-11-08T13:01:00Z

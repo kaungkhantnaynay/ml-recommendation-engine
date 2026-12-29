@@ -1,0 +1,6 @@
+InvoiceNo,StockCode,Description,Quantity,InvoiceDate,UnitPrice,CustomerID
+100,001,A,2,2011-06-01 10:00,1.25,u1
+100,002,B,1,2011-06-01 10:00,2.00,u1
+101,001,A,1,2011-06-02 10:00,1.25,
+C100,002,B,-1,2011-06-03 10:00,2.00,u1
+102,POST,POSTAGE,1,2011-06-04 10:00,2.00,u2

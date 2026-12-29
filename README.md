@@ -4,7 +4,7 @@ A reusable Python machine learning engine for product recommendations, designed 
 
 ## Current status
 
-Project foundation complete. The package includes a TOML configuration loader, environment variable overrides, a command-line interface, and automated configuration tests. Dataset preparation and recommendation algorithms are upcoming.
+The engine prepares validated datasets and chronological purchase-basket splits. It accepts the UCI Online Retail workbook, a seeded fictional coffee-store fixture, and project-scoped canonical Parquet exports. The next milestone is evaluating a popularity baseline.
 
 ## Technology stack
 
@@ -42,3 +42,27 @@ uv run ruff check .
 ## Configuration
 
 The benchmark configuration is in `configs/benchmark.toml`. It defines the project identifier, dataset source, storage paths and training seed. The directory variables documented in `.env.example` can override the storage paths when supplied to the process.
+
+## Prepare and split a dataset
+
+Start with the offline demo. It uses four fictional products, five shoppers and 30 purchase baskets.
+
+```bash
+uv run recommender prepare --config configs/beanco-demo.toml
+uv run recommender split --config configs/beanco-demo.toml
+```
+
+For the public benchmark, extract `Online Retail.xlsx` to `data/raw/online-retail/` and repeat both commands with `configs/benchmark.toml`. The reference workbook SHA-256 is `43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d`. Source: D. Chen (2015), CC BY 4.0. [UCI Online Retail](https://doi.org/10.24432/C5BW33)
+
+Each command prints its output directory. Under `data/processed/<project>/`, `current.json` selects a prepared dataset by its fingerprint. The snapshot includes canonical Parquet tables, rejected rows, issue reasons, a quality report and a checksum manifest. Its `splits/current.json` selects the partition set. Project-scoped JSON reports are also copied under `reports/`. Using the locked dependencies, identical inputs and settings reproduce the same published directories.
+
+Each invoice stays together. The latest purchase time determines its partition using the two UTC cutoffs in the config. Validation examples use only completed earlier baskets from the same identified shopper. Anonymous baskets count toward popularity and basket totals. The candidate list uses products observed in training, retains repeat purchases and records unseen validation targets separately. The UCI training catalog derives descriptions exclusively from training lines. Holdout events are stored for final evaluation.
+
+| Dataset | Products | Purchase events | Train / validation / test baskets |
+| --- | ---: | ---: | ---: |
+| UCI Online Retail | 3,907 | 527,682 | 13,841 / 2,966 / 2,966 |
+| Fictional demo, seed 42 | 4 | 46 | 21 / 4 / 5 |
+
+### Canonical application exports
+
+Copy a project config, choose its project ID, set `dataset.source = "canonical_export"` and set `dataset.raw_file` to a manifest path relative to the data directory. Place the two canonical Parquet files beside that manifest. It must contain `project_id`, `schema_version` (1), `data_origin` ("application_export"), `catalog_file` and `events_file`. File schemas are defined in `src/recommender/data/schema.py`. Set UTC split cutoffs appropriate for the export. The same prepare and split commands apply. For application metadata used in a historical model, supply an as-of catalog appropriate to the training cutoff.

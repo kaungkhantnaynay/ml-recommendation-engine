@@ -32,21 +32,23 @@ def main() -> None:
         required=True,
     )
 
-    check_parser = subparsers.add_parser(
-        "check",
-        help="Validate project configuration",
-    )
-
-    check_parser.add_argument(
-        "--config",
-        type=Path,
-        required=True,
-    )
+    for name, help_text in (
+        ("check", "Validate project configuration"),
+        ("prepare", "Validate and publish a canonical dataset"),
+        ("split", "Publish chronological purchase splits and validation examples"),
+    ):
+        subparsers.add_parser(name, help=help_text).add_argument(
+            "--config", type=Path, required=True
+        )
 
     args = parser.parse_args()
-
-    if args.command == "check":
-        try:
+    try:
+        if args.command == "check":
             check_config(args.config)
-        except (ValueError, OSError) as error:
-            parser.error(str(error))
+        else:
+            from recommender.data.pipeline import prepare, split
+
+            run = prepare if args.command == "prepare" else split
+            print(run(load_config(args.config)))
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
